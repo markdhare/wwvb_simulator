@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wwvb-simulator"
+version = "0.1.0"
+description = "Industrial-grade NIST WWVB (AM + Enhanced BPSK Phase Modulation) time-code simulator with NTP discipline, live audio synthesis, and SCPI instrument control."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6-Essentials>=6.7",
+    "numpy>=1.26",
+    "sounddevice>=0.5",
+    "pyvisa>=1.14",
+    "pyvisa-py>=0.7",
+    "pyserial>=3.5",
+    "pyusb>=1.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "wwvb>=2.0",
+]
+
+[project.scripts]
+wwvb-simulator = "wwvb_simulator.app:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wwvb_simulator"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "--basetemp=.pytest_cache/tmp"
