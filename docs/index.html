@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14171B" />
+  <title>WWVB // 60 kHz Pocket Transceiver</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="chassis">
+    <!-- Top Nameplate + Mode Tabs -->
+    <header class="panel header-bar">
+      <div class="brand">
+        <div class="station-title">WWVB // 60 kHz</div>
+        <div class="station-sub">NIST SP 432 AM + REV 1.13 BPSK</div>
+      </div>
+      <div class="tab-group" role="tablist">
+        <button id="tab-tx" class="tab-btn active" role="tab" aria-selected="true">TX SEND</button>
+        <button id="tab-rx" class="tab-btn" role="tab" aria-selected="false">RX LISTEN</button>
+      </div>
+    </header>
+
+    <!-- ===================== TX VIEW ===================== -->
+    <section id="view-tx" class="view active">
+      <!-- Real-Time LED Annunciator Bank + VFD Readout -->
+      <div class="panel vfd-section">
+        <div class="led-bank">
+          <div class="led-unit">
+            <div id="tx-led-pps" class="led"></div>
+            <div class="led-cap">1Hz PPS</div>
+            <div id="tx-led-pps-val" class="led-val">SYNC</div>
+          </div>
+          <div class="led-unit">
+            <div id="tx-led-am" class="led"></div>
+            <div class="led-cap">AM RF</div>
+            <div id="tx-led-am-val" class="led-val">0 dB</div>
+          </div>
+          <div class="led-unit">
+            <div id="tx-led-pm" class="led"></div>
+            <div class="led-cap">PM BPSK</div>
+            <div id="tx-led-pm-val" class="led-val">0°</div>
+          </div>
+          <div class="led-unit">
+            <div id="tx-led-audio" class="led"></div>
+            <div class="led-cap">TX OUT</div>
+            <div id="tx-led-audio-val" class="led-val">IDLE</div>
+          </div>
+        </div>
+
+        <div class="vfd-screen">
+          <div id="tx-vfd-time" class="vfd-time">---- -- --  --:--:--.- UTC</div>
+          <div id="tx-vfd-meta" class="vfd-meta">DOY --- | MOC: --- | DST: --- | PM: REG</div>
+          <div class="pulse-wrap">
+            <div class="pulse-caption">
+              <span id="tx-pulse-lbl">1s PULSE: AM=0 (200ms) PM=0°</span>
+              <span id="tx-net-lbl" class="muted">CLOCK: DEVICE</span>
+            </div>
+            <canvas id="tx-pulse-canvas" class="pulse-canvas" width="600" height="36"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- TX Controls -->
+      <div class="panel ctrl-panel">
+        <div class="panel-title">TRANSMITTER CONTROL // WEB AUDIO</div>
+        <div class="row-inline">
+          <button id="tx-mode-live" class="softkey active">LIVE UTC</button>
+          <button id="tx-mode-manual" class="softkey">MANUAL MIN</button>
+          <button id="tx-net-sync" class="softkey" title="Check UTC offset via HTTPS time API">NET CHECK</button>
+        </div>
+
+        <div id="tx-manual-row" class="row-inline hidden">
+          <input id="tx-manual-dt" type="datetime-local" class="ctrl-input grow" />
+          <button id="tx-min-prev" class="softkey compact">-1m</button>
+          <button id="tx-min-next" class="softkey compact">+1m</button>
+        </div>
+
+        <div class="ctrl-grid">
+          <label class="ctrl-label" for="tx-preset">Carrier</label>
+          <select id="tx-preset" class="ctrl-input span-2"></select>
+          <input id="tx-custom-hz" type="number" min="200" max="22000" step="10" value="1000" class="ctrl-input" title="Carrier frequency (Hz)" />
+
+          <label class="ctrl-label" for="tx-depth">Depth</label>
+          <select id="tx-depth" class="ctrl-input">
+            <option value="17">-17 dB (NIST)</option>
+            <option value="14">-14 dB</option>
+            <option value="10">-10 dB (Legacy)</option>
+          </select>
+          <div class="chk-group span-2">
+            <label class="chk"><input id="tx-en-am" type="checkbox" checked /> AM</label>
+            <label class="chk"><input id="tx-en-pm" type="checkbox" checked /> PM</label>
+            <label class="chk"><input id="tx-ext-pm" type="checkbox" checked /> 6m Ext</label>
+          </div>
+
+          <label class="ctrl-label" for="tx-gain">Level</label>
+          <input id="tx-gain" type="range" min="5" max="100" value="80" class="ctrl-slider span-2" />
+          <span id="tx-gain-val" class="mono-val">80%</span>
+        </div>
+
+        <div id="tx-hint" class="hint-line"></div>
+
+        <div class="action-row">
+          <button id="tx-toggle-btn" class="primary-btn">AUDIO TX: OFF</button>
+        </div>
+      </div>
+
+      <!-- 60-Second Dual-Layer AM + PM Bit Matrix -->
+      <div class="panel">
+        <div class="panel-title-row">
+          <span class="panel-title">60-SECOND FRAME // TOP: AM &nbsp; BOTTOM: PM</span>
+          <button id="tx-copy-btn" class="softkey compact">COPY</button>
+        </div>
+        <div id="tx-bit-grid" class="bit-grid"></div>
+        <div id="tx-inspector" class="inspector-line">Tap any second cell (00–59) to inspect AM &amp; PM encoding.</div>
+      </div>
+    </section>
+
+    <!-- ===================== RX VIEW ===================== -->
+    <section id="view-rx" class="view">
+      <!-- RX LED Annunciator Bank + Decoded VFD -->
+      <div class="panel vfd-section">
+        <div class="led-bank">
+          <div class="led-unit">
+            <div id="rx-led-carrier" class="led"></div>
+            <div class="led-cap">CARRIER</div>
+            <div id="rx-led-carrier-val" class="led-val">IDLE</div>
+          </div>
+          <div class="led-unit">
+            <div id="rx-led-pps" class="led"></div>
+            <div class="led-cap">1Hz PPS</div>
+            <div id="rx-led-pps-val" class="led-val">---</div>
+          </div>
+          <div class="led-unit">
+            <div id="rx-led-am" class="led"></div>
+            <div class="led-cap">AM LOCK</div>
+            <div id="rx-led-am-val" class="led-val">---</div>
+          </div>
+          <div class="led-unit">
+            <div id="rx-led-pm" class="led"></div>
+            <div class="led-cap">PM LOCK</div>
+            <div id="rx-led-pm-val" class="led-val">---</div>
+          </div>
+        </div>
+
+        <div class="vfd-screen">
+          <div id="rx-vfd-time" class="vfd-time">---- -- --  --:--:--.- UTC</div>
+          <div id="rx-vfd-meta" class="vfd-meta">DEV Δ: --- ms | DOY --- | DST: --- | RX: 0</div>
+          <div id="rx-vfd-status" class="vfd-status">IDLE — TUNE FREQUENCY &amp; TAP LISTEN</div>
+        </div>
+      </div>
+
+      <!-- Band-Limited 2s Demod Scope -->
+      <div class="panel">
+        <div class="panel-title-row">
+          <span class="panel-title">BAND-LIMITED DEMOD // 2s ROLLING</span>
+          <span id="rx-scope-stats" class="mono-val cyan">SNR: -- dB &nbsp; Δf: -- Hz</span>
+        </div>
+        <canvas id="rx-scope-canvas" class="scope-canvas" width="600" height="150"></canvas>
+      </div>
+
+      <!-- Received 60-Second Dual Bit Ribbon -->
+      <div class="panel">
+        <div class="panel-title">RECEIVED 60s RIBBON // TOP: AM &nbsp; BOTTOM: PM</div>
+        <canvas id="rx-ribbon-canvas" class="ribbon-canvas" width="600" height="72"></canvas>
+      </div>
+
+      <!-- RX Tuning Controls -->
+      <div class="panel ctrl-panel">
+        <div class="panel-title">RECEIVER TUNING // MICROPHONE I/Q</div>
+        <div class="ctrl-grid">
+          <label class="ctrl-label" for="rx-preset">Freq</label>
+          <select id="rx-preset" class="ctrl-input span-2">
+            <option value="1000">1000 Hz (Audible)</option>
+            <option value="600">600 Hz (Audible)</option>
+            <option value="1500">1500 Hz (Audible)</option>
+            <option value="2000">2000 Hz (Audible)</option>
+            <option value="17500">17.5 kHz (Near-US)</option>
+            <option value="18500">18.5 kHz (Near-US)</option>
+            <option value="19000">19.0 kHz (Near-US)</option>
+          </select>
+          <input id="rx-custom-hz" type="number" min="200" max="22000" step="10" value="1000" class="ctrl-input" title="Receive frequency (Hz)" />
+
+          <label class="ctrl-label" for="rx-bw">BW</label>
+          <select id="rx-bw" class="ctrl-input">
+            <option value="40">±40 Hz</option>
+            <option value="25">±25 Hz</option>
+            <option value="60">±60 Hz</option>
+            <option value="80">±80 Hz</option>
+          </select>
+
+          <label class="ctrl-label" for="rx-mode">Mode</label>
+          <select id="rx-mode" class="ctrl-input">
+            <option value="am_pm">AM + BPSK</option>
+            <option value="am">AM Only</option>
+            <option value="pm">BPSK Only</option>
+          </select>
+        </div>
+
+        <div class="action-row">
+          <button id="rx-toggle-btn" class="primary-btn grow">LISTEN MIC: OFF</button>
+          <button id="rx-reset-btn" class="softkey">RESET LOCK</button>
+        </div>
+        <div id="rx-hint" class="hint-line">Uses phone mic with AEC/NS/AGC disabled. Hold near transmitting speaker or set matching frequency.</div>
+      </div>
+    </section>
+
+    <footer id="status-bar" class="status-bar">READY — WWVB POCKET TRANSCEIVER</footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

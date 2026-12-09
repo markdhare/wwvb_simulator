@@ -26,6 +26,13 @@ Compact, cross-platform (Windows & Linux) industrial GUI for generating, visuali
   - **Siglent SAG1021I**: Supports **oscilloscope-hosted** SCPI (`:WGEN:` for SDS2000X Plus / SDS800X HD / SDS1000X HD and `C1:WGEN:BSWV` for SDS1000X-E) over LAN `:5025` or PyVISA, plus **experimental Direct USBTMC** (`VID 0xF4EC` via PyUSB).
   - **Dry-Run SCPI Simulator**: Built-in virtual transport to inspect live SCPI commands without hardware attached.
 
+## Pocket Web App (GitHub Pages: `docs/`)
+
+A self-contained, zero-dependency mobile & desktop web transceiver lives in [`docs/`](docs/index.html) for deployment via **GitHub Pages** (`Settings → Pages → Build and deployment → Source: Deploy from a branch → main / docs`):
+
+- **TX SEND**: Live UTC or Manual minute WWVB AM + BPSK audio transmission via Web Audio API (`AudioWorklet` with `ScriptProcessor` fallback), including audible tones (`600`–`2000 Hz`), near-ultrasonic (`17.5`–`19.0 kHz`), and sub-harmonic square waves (`20 kHz` 3rd / `12 kHz` 5th → `60 kHz`) for setting real atomic watches/clocks next to a phone speaker. Includes real-time 1 Hz PPS, AM RF, and PM BPSK blinking LEDs, pulse progress gauge, interactive 60-second bit grid, optional HTTPS time check, and Screen Wake Lock.
+- **RX LISTEN**: Microphone capture with `echoCancellation`/`noiseSuppression`/`autoGainControl` disabled, running the same band-limited I/Q demodulator, 50 ms edge 1 Hz PPS lock, 2nd-order BPSK Costas loop, and dual AM + Hamming(31,26) PM decoder live in the browser. *(Note: Mobile browsers require HTTPS for microphone access, which GitHub Pages provides automatically.)*
+
 ## Companion App: Acoustic WWVB Receiver (`wwvb-receiver`)
 
 Includes a minimal companion receiver GUI designed to run on a second PC nearby and lock onto the audible (e.g. `600`–`2000 Hz`) or near-ultrasonic (`17.5`–`19.0 kHz`) signal from `wwvb-simulator` over speakers and microphone:
