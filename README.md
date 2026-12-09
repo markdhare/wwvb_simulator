@@ -26,6 +26,21 @@ Compact, cross-platform (Windows & Linux) industrial GUI for generating, visuali
   - **Siglent SAG1021I**: Supports **oscilloscope-hosted** SCPI (`:WGEN:` for SDS2000X Plus / SDS800X HD / SDS1000X HD and `C1:WGEN:BSWV` for SDS1000X-E) over LAN `:5025` or PyVISA, plus **experimental Direct USBTMC** (`VID 0xF4EC` via PyUSB).
   - **Dry-Run SCPI Simulator**: Built-in virtual transport to inspect live SCPI commands without hardware attached.
 
+## Companion App: Acoustic WWVB Receiver (`wwvb-receiver`)
+
+Includes a minimal companion receiver GUI designed to run on a second PC nearby and lock onto the audible (e.g. `600`–`2000 Hz`) or near-ultrasonic (`17.5`–`19.0 kHz`) signal from `wwvb-simulator` over speakers and microphone:
+
+- **Band-Limited I/Q Demodulator**: Quadrature downconversion at any user-selectable frequency (`±25` to `±80 Hz` complex 2-pole LPF), real-time SNR & carrier offset tracking, and a 1.000 s falling-edge correlator that locks onto exact top-of-second transitions.
+- **Dual AM + BPSK Decoding**: Decodes legacy AM/PWM (`0`/`1`/`M`) and coherent Costas-loop BPSK simultaneously (automatically resolving 180° polarity via the 14-bit `sync_T` word and performing single-bit **Hamming(31, 26)** error correction).
+- **Windows System Clock Sync**: Displays live PC clock offset (`Δ ms`) and can set the Windows system UTC clock via `kernel32.SetSystemTime` (directly if elevated, or via UAC prompt / optional Auto-Sync).
+
+```bash
+# Launch the companion acoustic receiver
+uv run wwvb-receiver
+# or
+uv run python -m wwvb_simulator.receiver
+```
+
 ## Quick Start
 
 Requires Python 3.11+ and [`uv`](https://docs.astral.sh/uv/) (or standard `pip`).

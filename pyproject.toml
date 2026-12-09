@@ -26,6 +26,7 @@ dev = [
 
 [project.scripts]
 wwvb-simulator = "wwvb_simulator.app:main"
+wwvb-receiver = "wwvb_simulator.receiver.app:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/wwvb_simulator"]
